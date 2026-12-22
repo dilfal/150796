@@ -123,37 +123,6 @@
       letter-spacing: -.015em;
       overflow-wrap: anywhere;
     }
-    button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
-    button:focus-visible, input:focus-visible { outline: 3px solid var(--segno); outline-offset: 2px; }
-    .discreto {
-      min-height: 44px; margin-top: .9rem; padding: 0 1.1rem; font-size: .95rem;
-      color: var(--luce); background: color-mix(in srgb, var(--terra) 85%, transparent);
-      border: 1px solid color-mix(in srgb, var(--luce) 30%, transparent); border-radius: 999px;
-    }
-    .cambia {
-      min-height: 44px; min-width: 44px; padding: 0; font-size: .92rem;
-      color: inherit; background: none; border: 0; text-decoration: underline; text-underline-offset: .2em;
-    }
-    dialog {
-      width: min(22rem, 100% - 2rem); max-height: calc(100% - 2rem); padding: 1.25rem;
-      color: var(--luce); background: var(--terra);
-      border: 1px solid color-mix(in srgb, var(--luce) 35%, transparent); border-radius: 18px;
-    }
-    dialog::backdrop { background: rgba(0, 0, 0, .55); }
-    dialog h2 { margin: 0 0 .9rem; font-size: 1.2rem; }
-    dialog label { display: block; margin-bottom: .35rem; }
-    dialog input {
-      width: 100%; min-height: 44px; padding: .4rem .7rem; font: inherit; font-size: 1.05rem;
-      color: inherit; background: transparent;
-      border: 1px solid color-mix(in srgb, var(--luce) 55%, transparent); border-radius: 10px;
-    }
-    dialog p { margin: .5rem 0 1rem; font-size: .95rem; }
-    .scelte { display: flex; flex-wrap: wrap; gap: .6rem; }
-    .scelte button {
-      min-height: 44px; padding: 0 1.1rem; color: inherit; background: transparent;
-      border: 1px solid color-mix(in srgb, var(--luce) 45%, transparent); border-radius: 999px;
-    }
-    .scelte .salva { color: var(--terra); background: var(--luce); border-color: var(--luce); }
     .frase {
       margin: 1rem 0 0;
       font-size: 1.05rem;
@@ -284,23 +253,12 @@
 
   <div class="pagina">
     <header class="colonna saluto">
-      <h1><span id="saluto">Buongiorno</span><span id="chi" hidden>,<br><span id="nome-mio"></span></span></h1>
+      <h1><span id="saluto">Buongiorno</span>,<br>Rahma</h1>
       <p class="frase" id="frase">Spero che la giornata inizi nel modo migliore.</p>
-      <button type="button" class="discreto" id="scrivi-nome" aria-haspopup="dialog" hidden>Scrivi il tuo nome</button>
     </header>
     <script>
-      // Nome iniziale; se viene cambiato o tolto, la scelta resta solo sul dispositivo. Si legge subito, prima del primo disegno.
-      var CHIAVE_NOME = "benvenuta.nome", nomeMio = "Rahma";
-      function pulisciNome(t) { return Array.from(String(t || "").replace(/\s+/g, " ").trim()).slice(0, 30).join("").trim(); }
-      function mostraNome() {
-        var cambia = document.getElementById("cambia-nome");
-        document.getElementById("nome-mio").textContent = nomeMio;
-        document.getElementById("chi").hidden = !nomeMio;
-        document.getElementById("scrivi-nome").hidden = !!nomeMio;
-        if (cambia) cambia.hidden = !nomeMio;
-      }
-      try { var salvato = localStorage.getItem(CHIAVE_NOME); if (salvato !== null) nomeMio = pulisciNome(salvato); } catch (e) {}
-      mostraNome();
+      // Il titolo col nome si scrive qui: le anteprime dei link leggono quello fisso.
+      document.title = "Benvenuta, Rahma";
     </script>
 
     <div class="scena" aria-hidden="true">
@@ -362,60 +320,13 @@
         <div class="piede">
           <p class="ora" id="ora"></p>
           <p class="effemeridi" id="effemeridi"></p>
-          <button type="button" class="cambia" id="cambia-nome" aria-haspopup="dialog" hidden>Cambia nome</button>
         </div>
         <p class="firma">Made with love <span class="cuore" aria-hidden="true">❤️</span></p>
       </nav>
     </section>
   </div>
 
-  <dialog id="dialogo-nome" aria-labelledby="titolo-nome">
-    <form method="dialog" id="modulo-nome">
-      <h2 id="titolo-nome">Come ti chiami?</h2>
-      <label for="campo-nome">Il tuo nome</label>
-      <input type="text" id="campo-nome" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" maxlength="30">
-      <p>Resta solo su questo telefono.</p>
-      <div class="scelte">
-        <button type="submit" class="salva">Salva</button>
-        <button type="button" id="annulla-nome">Annulla</button>
-        <button type="button" id="togli-nome" hidden>Togli il nome</button>
-      </div>
-    </form>
-  </dialog>
-
   <script>
-    // Finestra per scrivere, cambiare o togliere il nome.
-    (function () {
-      var dialogo = document.getElementById("dialogo-nome"), campo = document.getElementById("campo-nome");
-      var scrivi = document.getElementById("scrivi-nome"), cambia = document.getElementById("cambia-nome");
-      function apri() {
-        campo.value = nomeMio;
-        document.getElementById("togli-nome").hidden = !nomeMio;
-        dialogo.showModal();
-        campo.focus();
-      }
-      function salva(testo) {
-        nomeMio = pulisciNome(testo);
-        // Se la memoria non è disponibile, il nome vale per questa visita.
-        try {
-          localStorage.setItem(CHIAVE_NOME, nomeMio); // vuoto = nome tolto
-        } catch (e) {}
-        mostraNome();
-      }
-      scrivi.addEventListener("click", apri);
-      cambia.addEventListener("click", apri);
-      document.getElementById("modulo-nome").addEventListener("submit", function (e) {
-        e.preventDefault();
-        salva(campo.value);
-        dialogo.close();
-      });
-      document.getElementById("annulla-nome").addEventListener("click", function () { dialogo.close(); });
-      document.getElementById("togli-nome").addEventListener("click", function () { salva(""); dialogo.close(); });
-      // Alla chiusura (anche con Esc) il focus torna al pulsante, senza far scorrere la pagina.
-      dialogo.addEventListener("close", function () { (nomeMio ? cambia : scrivi).focus({ preventScroll: true }); });
-      mostraNome();
-    })();
-
     // Stelle: posizioni fisse (stesso cielo a ogni visita)
     (function () {
       var box = document.getElementById("stelle"), seme = 7, html = "";
