@@ -289,8 +289,8 @@
       <button type="button" class="discreto" id="scrivi-nome" aria-haspopup="dialog" hidden>Scrivi il tuo nome</button>
     </header>
     <script>
-      // Il nome resta solo sul dispositivo; si legge subito, prima del primo disegno.
-      var CHIAVE_NOME = "benvenuta.nome", nomeMio = "";
+      // Nome iniziale; se viene cambiato o tolto, la scelta resta solo sul dispositivo. Si legge subito, prima del primo disegno.
+      var CHIAVE_NOME = "benvenuta.nome", nomeMio = "Rahma";
       function pulisciNome(t) { return Array.from(String(t || "").replace(/\s+/g, " ").trim()).slice(0, 30).join("").trim(); }
       function mostraNome() {
         var cambia = document.getElementById("cambia-nome");
@@ -299,7 +299,7 @@
         document.getElementById("scrivi-nome").hidden = !!nomeMio;
         if (cambia) cambia.hidden = !nomeMio;
       }
-      try { nomeMio = pulisciNome(localStorage.getItem(CHIAVE_NOME)); } catch (e) {}
+      try { var salvato = localStorage.getItem(CHIAVE_NOME); if (salvato !== null) nomeMio = pulisciNome(salvato); } catch (e) {}
       mostraNome();
     </script>
 
@@ -398,8 +398,7 @@
         nomeMio = pulisciNome(testo);
         // Se la memoria non è disponibile, il nome vale per questa visita.
         try {
-          if (nomeMio) localStorage.setItem(CHIAVE_NOME, nomeMio);
-          else localStorage.removeItem(CHIAVE_NOME);
+          localStorage.setItem(CHIAVE_NOME, nomeMio); // vuoto = nome tolto
         } catch (e) {}
         mostraNome();
       }
